@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# build
+dist/
+build/
+
+# system
+.DS_Store
+Thumbs.db
+
+# env files
+.env
+.env.local
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDEs
+.vscode/
+.idea/
+
+# Optional: si usás test coverage
+coverage/
