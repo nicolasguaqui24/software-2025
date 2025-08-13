@@ -1,62 +1,66 @@
 import React, { useState } from "react";
 import Navbar from "../components/Navbar";
-import AdminPanelBar from "../components/AdminPanelBar";
+import Footer from "../components/Footer";
 import { useAuth } from "../context/AuthContext";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "../components/ui/SideBar";
-const drawerWidth = 200;
+
+const drawerWidth = 240;
+
 const MainLayout = () => {
-    const { rol, isAuthenticated } = useAuth();
-    const location = useLocation();
-    const [adminPanelOpen, setAdminPanelOpen] = useState(false);
+  const { rol, isAuthenticated } = useAuth();
+  const location = useLocation();
+  const [adminPanelOpen, setAdminPanelOpen] = useState(false);
+  const onToggleAdminPanel = () => setAdminPanelOpen(o => !o);
 
-    const onToggleAdminPanel = () => setAdminPanelOpen(!adminPanelOpen);
+  const noNavbarRoutes = ["/login", "/register"];
+  const showNavbar = isAuthenticated && !noNavbarRoutes.includes(location.pathname);
+  const showSidebar = isAuthenticated && !noNavbarRoutes.includes(location.pathname);
 
-    const noNavbarRoutes = ["/login", "/register"];
-    const showNavbar = isAuthenticated && !noNavbarRoutes.includes(location.pathname);
-    const showSidebar = isAuthenticated && !noNavbarRoutes.includes(location.pathname);
+  const navbarHeight = 64;
+  const adminPanelHeight = 48;
+  const paddingTop = navbarHeight + (adminPanelOpen ? adminPanelHeight : 0);
 
-    // Medidas compartidas con AdminPanelBar y Navbar
-    const navbarHeight = 64;
-    const sidebarWidth = 240;
-    const adminPanelHeight = 48; // altura del AdminPanelBar
+  return (
+    <div>
+      {showSidebar && <Sidebar />}
 
-    // Calculo el margen izquierdo para el contenido principal (Outlet) 
-    // El adminPanel no ocupa ancho, solo altura, por eso no sumamos adminPanelWidth aqu�
-    const marginLeft = showSidebar ? sidebarWidth : 0;
+      <div
+        style={{
+          marginLeft: showSidebar ? drawerWidth : 0, // <-- aquí compensamos ancho sidebar
+          paddingTop: `${paddingTop}px`, // para no quedar debajo del navbar fijo
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        {showNavbar && (
+          <Navbar
+            adminPanelOpen={adminPanelOpen}
+            onToggleAdminPanel={onToggleAdminPanel}
+          />
+        )}
 
-    // Padding top: sumamos navbarHeight + adminPanelHeight si el panel est� abierto
-    const paddingTop = navbarHeight + (adminPanelOpen ? adminPanelHeight : 0);
+        <main style={{ flex: 1, padding: '24px' }}>
+          <Outlet />
+        </main>
 
-    return (
-        <div className="flex min-h-screen flex-col">
-            {showNavbar && (
-                <Navbar
-                    adminPanelOpen={adminPanelOpen}
-                    onToggleAdminPanel={onToggleAdminPanel}
-                />
-            )}
-
-            {/* Paso las medidas al AdminPanelBar */}
-            {adminPanelOpen && (
-                <AdminPanelBar drawerWidth={drawerWidth} navbarHeight={navbarHeight} />
-
-            )}
-
-            <div className="flex flex-1">
-                {showSidebar && <Sidebar />}
-                <main
-                    className="flex-1 p-6"
-                    style={{
-                        marginLeft: `${marginLeft}px`,
-                        paddingTop: `${paddingTop}px`,
-                    }}
-                >
-                    <Outlet />
-                </main>
-            </div>
-        </div>
-    );
+        <footer
+    style={{
+      width: '100%',
+      background: 'linear-gradient(to right, #F9FCFD, #7EBDDD)',
+      padding: 24,
+      boxSizing: 'border-box',
+    }}
+  >
+    {/* Para centrar el contenido dentro del footer */}
+    <div style={{ maxWidth: 960, margin: '0 auto', color: 'black' }}>
+      <Footer />
+    </div>
+  </footer>
+</div>
+</div>
+  );
 };
 
 export default MainLayout;

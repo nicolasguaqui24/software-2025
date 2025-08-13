@@ -10,6 +10,7 @@ import {
   // INTERFACES
   interface Usuario {
     id: number;
+    nombre: string;
     usuario: string;
     password: string;
     rol: string;
@@ -21,6 +22,7 @@ import {
     token: string | null;
     rol: string | null;
     user: Usuario | null;
+
     login: (token: string, rol: string, user: Usuario) => void;
     logout: () => void;
   }
@@ -45,12 +47,15 @@ import {
   
     // Guardar sesión
     const login = (token: string, rol: string, user: Usuario) => {
+      console.log("Guardando en contexto:", { token, rol, user }); // <--- LOG
       sessionStorage.setItem("token", token);
       sessionStorage.setItem("rol", rol);
       sessionStorage.setItem("user", JSON.stringify(user));
+     
       setToken(token);
       setRol(rol);
       setUser(user);
+      
     };
   
     // Limpiar sesión

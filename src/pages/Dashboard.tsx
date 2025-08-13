@@ -1,28 +1,49 @@
 ﻿import React from "react";
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import CardContent from "@mui/material/CardContent";
-import Typography from "@mui/material/Typography";
-import { Grid, useTheme } from "@mui/material";
-import Card from "@mui/material/Card";
+import { Box, Card, CardActionArea, CardContent, Typography, Badge } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import InventoryIcon from "@mui/icons-material/Inventory";
+import PeopleIcon from "@mui/icons-material/People";
+import CategoryIcon from "@mui/icons-material/Category";
+import PaymentIcon from "@mui/icons-material/Payment";
+import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
+import LocalShippingIcon from "@mui/icons-material/LocalShipping";
+import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/ui/SideBar";
 import { drawerWidth } from "../layouts/layoutConstant";
 
+// Mapa de iconos por título
+const iconMap: Record<string, React.ReactNode> = {
+  "Hacer Venta": <ShoppingCartIcon fontSize="large" color="primary" />,
+  "Cargar Productos": <InventoryIcon fontSize="large" color="primary" />,
+  Clientes: <PeopleIcon fontSize="large" color="primary" />,
+  Categoria: <CategoryIcon fontSize="large" color="primary" />,
+  PagoFiado: <PaymentIcon fontSize="large" color="primary" />,
+  MovimientoInterno: <AccountBalanceWalletIcon fontSize="large" color="primary" />,
+  Provedores: <LocalShippingIcon fontSize="large" color="primary" />,
+};
+
+type Accion = {
+  titulo: string;
+  descripcion: string;
+  ruta: string;
+  badge?: number;
+};
+
+const acciones: Accion[] = [
+  { titulo: "Hacer Venta", descripcion: "Registrar una venta.", ruta: "/ventas" },
+  { titulo: "Cargar Productos", descripcion: "Agregar productos al inventario.", ruta: "/productos" },
+  { titulo: "Clientes", descripcion: "Ver y editar clientes frecuentes.", ruta: "/clientes" },
+  { titulo: "Categoria", descripcion: "Agregar una categoria de mercaderia.", ruta: "/categorias" },
+  { titulo: "PagoFiado", descripcion: "Generar un pago.", ruta: "/pagofiado"},
+  { titulo: "Provedores", descripcion: "Agregar un provedor.", ruta: "/provedores" },
+  { titulo: "MovimientoInterno", descripcion: "Movimientointerno", ruta: "/movimientoInterno" },
+ 
+];
+
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
-  const theme = useTheme();
-
-  const acciones = [
-    { titulo: "Hacer Venta", descripcion: "Registrar una venta al instante.", ruta: "/ventas" },
-    { titulo: "Cargar Productos", descripcion: "Agregar productos al inventario.", ruta: "/productos" },
-    { titulo: "Clientes", descripcion: "Ver y editar clientes frecuentes.", ruta: "/clientes" },
-    { titulo: "Historial de Ventas", descripcion: "Consultar ventas anteriores.", ruta: "/historial" },
-    { titulo: "Estadísticas", descripcion: "Visualizar estadísticas del negocio.", ruta: "/estadisticas" },
-    { titulo: "MovimientoInterno", descripcion: "Movimiento interno ", ruta: "/movimientoInterno" },
-    { titulo: "Configuración", descripcion: "Modificar ajustes generales.", ruta: "/configuracion" },
-  ];  
 
   return (
     <>
@@ -32,49 +53,60 @@ const Dashboard: React.FC = () => {
         component="main"
         sx={{
           flexGrow: 1,
-          p: { xs: 2, sm: 3 },
-          minHeight: "100vh",
-          backgroundColor: theme.palette.background.default,
+          p: 3,
+         
+          mt: "0", // Altura del Navbar
         }}
       >
         <Typography variant="h4" gutterBottom>
-          Panel Principal del Kiosco
+          Panel Principal 
         </Typography>
 
-        <Grid container spacing={3}>
-          {acciones.map((accion, index) => (
-            <Grid item xs={12} sm={6} md={4} key={index}>
-              <Card
-                sx={{
-                  height: "100%",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                  p: 2,
-                  boxShadow: 3,
-                  borderRadius: 2,
-                }}
-              >
-                <CardContent sx={{ flexGrow: 1 }}>
-                  <Typography variant="h6" gutterBottom>
-                    {accion.titulo}
-                  </Typography>
-                  <Typography variant="body2" sx={{ mb: 2 }}>
-                    {accion.descripcion}
-                  </Typography>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    fullWidth
-                    onClick={() => navigate(accion.ruta)}
+        <Box
+          sx={{
+            mt: 2,
+            display: "grid",
+            gap: 3,
+            gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+          }}
+        >
+          {acciones.map((accion) => (
+            <Card
+              key={accion.ruta}
+              elevation={6}
+              sx={{
+                borderRadius: 2,
+                transition: "transform .2s, box-shadow .2s",
+                "&:hover": {
+                  transform: "translateY(-3px)",
+                  boxShadow: 8,
+                },
+              }}
+            >
+              <CardActionArea onClick={() => navigate(accion.ruta)} sx={{ p: 2 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                  <Badge
+                    badgeContent={accion.badge}
+                    color="warning"
+                    overlap="circular"
+                    invisible={!accion.badge}
                   >
-                    Ir
-                  </Button>
-                </CardContent>
-              </Card>
-            </Grid>
+                    {iconMap[accion.titulo] || <ArrowForwardIosIcon />}
+                  </Badge>
+                  <Box sx={{ flexGrow: 1 }}>
+                    <Typography variant="subtitle1" fontWeight={600}>
+                      {accion.titulo}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {accion.descripcion}
+                    </Typography>
+                  </Box>
+                  <ArrowForwardIosIcon fontSize="small" color="action" />
+                </Box>
+              </CardActionArea>
+            </Card>
           ))}
-        </Grid>
+        </Box>
       </Box>
     </>
   );

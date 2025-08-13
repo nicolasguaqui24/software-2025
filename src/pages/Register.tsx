@@ -13,7 +13,7 @@ const Register = () => {
         Nombre: "",
         Usuario: "",   // El "usuario" es el nombre de usuario o email
         Password: "",
-        Rol: "BILLETERA"  // Lo asignamos fijo aquí
+        Rol: "Usuario"  // Lo asignamos fijo aquí
     });
 
     const [mensaje, setMensaje] = useState("");
@@ -66,17 +66,8 @@ const Register = () => {
                     onChange={handleChange} 
                     required 
                 />
-                <TextField 
-                    label="Rol" 
-                    name="Rol" 
-                    type="Rol" 
-                    value={form.Rol} 
-                    onChange={handleChange} 
-                    required 
-                />
-
-                {/* No mostramos campo para Rol porque siempre será "BILLETERA" */}
-
+                
+                
                 <Button variant="contained" type="submit" size="large">Registrarse</Button>
 
                 {mensaje && (
